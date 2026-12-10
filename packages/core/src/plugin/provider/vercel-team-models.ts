@@ -18,7 +18,6 @@ import { ProviderRefresh } from "./refresh.js"
 
 const providerID = Provider.ID.make("vercel")
 const integrationID = Integration.ID.make("vercel")
-// The gateway's list for coding agents. Called with a key, it adds the models the key's team set up for itself.
 const modelsURL = "https://ai-gateway.vercel.sh/coding-agent/v1/models"
 const teamPrefixes = ["vmc/", "router/", "private/"]
 
@@ -32,7 +31,6 @@ const decodeRow = Schema.decodeUnknownOption(
     context_window: Schema.optional(Schema.Number),
     max_tokens: Schema.optional(Schema.Number),
     tags: Schema.optional(Schema.Array(Schema.String)),
-    // USD per token.
     pricing: Schema.optional(
       Schema.Struct({ input: Price, output: Price, input_cache_read: Price, input_cache_write: Price }),
     ),
@@ -73,7 +71,6 @@ export const VercelTeamModelsPlugin = define({
             : credential?.type === "oauth"
               ? credential.access
               : yield* configuredKey()
-        // Without a key the gateway lists only public models, which come from models.dev.
         if (!apiKey) return { connection, value: [], poll: false }
         const models = yield* cache
           .get({
@@ -107,7 +104,6 @@ export const VercelTeamModelsPlugin = define({
         editor.models.update(providerID, item.id, (model) => {
           model.modelID = Model.ID.make(item.id)
           model.name = item.name
-          // Tools and media stay off unless the gateway reports them, so a text-only model never receives an image.
           model.capabilities = {
             tools: item.tags.includes("tool-use"),
             input: [
@@ -142,8 +138,6 @@ function fetchTeamModels(http: HttpClient.HttpClient, apiKey: string, app: App.I
       Effect.map((list) =>
         list.data.flatMap((raw): TeamModel[] => {
           const row = Option.getOrUndefined(decodeRow(raw))
-          // Rows the gateway can't prove serve chat keep a `virtual` or `router` type. Public models come from
-          // models.dev, which also hides the ones it marks deprecated while the gateway still lists them.
           if (row?.type !== "language") return []
           if (row.id !== "vercel/auto" && !teamPrefixes.some((prefix) => row.id.startsWith(prefix))) return []
           const pricing = row.pricing
@@ -159,7 +153,6 @@ function fetchTeamModels(http: HttpClient.HttpClient, apiKey: string, app: App.I
                     cost: {
                       input: price(pricing.input),
                       output: price(pricing.output),
-                      // Without a cache price, cached tokens are priced as input so a cost is never understated.
                       cache: {
                         read: price(pricing.input_cache_read ?? pricing.input),
                         write: price(pricing.input_cache_write ?? pricing.input),

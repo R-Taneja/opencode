@@ -25,10 +25,8 @@ const decode = Schema.decodeUnknownSync(Info)
 const unset = { AI_GATEWAY_API_KEY: undefined }
 const catalogIDs = ["anthropic/claude-sonnet-4.6", "vercel/auto"]
 
-// What the gateway lists for a key whose team set up its own models, next to the public ones.
 const rows = [
   { id: "anthropic/claude-sonnet-4.6", type: "language", context_window: 1_000_000, tags: ["tool-use"] },
-  // Public, but not in models.dev's list, as for a model models.dev marks deprecated.
   { id: "openai/gpt-legacy", type: "language", context_window: 128_000, tags: ["tool-use"] },
   {
     id: "vmc/sonnet",
@@ -60,13 +58,11 @@ const rows = [
     pricing: { input: "0.000001", output: "0.000004", input_cache_read: "0.0000001" },
   },
   { id: "vercel/auto", name: "Auto", type: "language", kind: "router", context_window: 1_000, tags: ["tool-use"] },
-  // Rows the gateway can't prove serve chat.
   { id: "vmc/unproven", type: "virtual", kind: "alias", model_slug: "inception/mercury-coder-small" },
   { id: "router/unproven", type: "router", kind: "router", models: ["openai/gpt-4o-mini"] },
   { id: 42, type: "language" },
 ]
 
-// Stands in for models.dev, which lists the gateway's public models.
 const Catalog = define({
   id: "test.catalog",
   effect: Effect.fn(function* (ctx) {
@@ -108,7 +104,6 @@ const gateway = () => {
   return { state, client }
 }
 
-// The flag is off outside local and dev builds, so each test turns it on the way a user would.
 const configure = Effect.fn(function* (options?: { readonly flag?: boolean; readonly apiKey?: string }) {
   const config = yield* Config.Test
   yield* config.setEntries([
@@ -169,7 +164,6 @@ describe("VercelTeamModelsPlugin", () => {
           url: "https://ai-gateway.vercel.sh/coding-agent/v1/models",
           headers: { authorization: "Bearer vck-team", accept: "application/json", "user-agent": expect.any(String) },
         })
-        // Public models and rows that aren't proven chat models are left out. models.dev keeps the IDs it lists.
         expect(yield* modelIDs).toEqual([
           "anthropic/claude-sonnet-4.6",
           "private/house",
@@ -184,7 +178,6 @@ describe("VercelTeamModelsPlugin", () => {
         expect(sonnet).toMatchObject({
           modelID: "vmc/sonnet",
           name: "Team Sonnet",
-          // Requests go through the provider's own gateway package.
           package: "@opencode/ai/providers/vercel-ai-gateway",
           capabilities: { tools: true, input: ["text", "image", "pdf"], output: ["text"] },
           limit: { context: 1_000_000, output: 128_000 },
@@ -201,7 +194,6 @@ describe("VercelTeamModelsPlugin", () => {
         const house = yield* model("private/house")
         expect(house).toMatchObject({
           capabilities: { tools: true, input: ["text"], output: ["text"] },
-          // Per million tokens. Without a cache write price, cache writes are priced as input.
           cost: [{ input: 1, output: 4, cache: { read: 0.1, write: 1 } }],
         })
         expect(house?.variants).toEqual([])
