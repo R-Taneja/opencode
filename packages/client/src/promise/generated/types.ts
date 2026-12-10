@@ -3076,6 +3076,7 @@ export type ConfigEntry =
           litellm?: boolean
           portkey?: boolean
           kong?: boolean
+          vercel_team_models?: boolean
           browser_stream_tunnel?: boolean
           identities?: boolean
           rich_media?: boolean

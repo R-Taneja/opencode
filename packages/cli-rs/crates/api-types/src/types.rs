@@ -14452,6 +14452,8 @@ pub struct ConfigEntryDocumentInfoExperimental {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kong: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vercel_team_models: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub browser_stream_tunnel: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub identities: Option<bool>,

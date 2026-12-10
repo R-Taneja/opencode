@@ -20,6 +20,7 @@ pub const FLAGS: &[&str] = &[
     "litellm",
     "portkey",
     "kong",
+    "vercel_team_models",
     "browser_stream_tunnel",
     "identities",
     "rich_media",

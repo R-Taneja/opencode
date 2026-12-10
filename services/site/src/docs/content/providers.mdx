@@ -761,6 +761,30 @@ The configuration key becomes the provider prefix and each `models` key becomes 
 }
 ```
 
+## Vercel AI Gateway
+
+<Callout type="warning">
+  Team models from Vercel AI Gateway are experimental and may change in any release. They're on in development builds.
+  In releases, turn them on with `"experimental": { "vercel_team_models": true }` or `OPENCODE_FLAGS=vercel_team_models`.
+</Callout>
+
+Run `/connect`, select Vercel AI Gateway, and enter an AI Gateway API key, or provide `AI_GATEWAY_API_KEY` to the
+OpenCode server. Next to the public models, `/models` then lists the models the key's team set up in AI Gateway, which
+are virtual models (`vmc/<slug>`), routers (`router/<slug>`), private models (`private/<slug>`) and `vercel/auto` once
+the team enables it.
+
+```jsonc title="opencode.jsonc"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "experimental": { "vercel_team_models": true },
+  "model": "vercel/router/coding",
+}
+```
+
+They take the limits, tool, image and reasoning support AI Gateway reports, and prices when it lists them. The list
+refreshes every 10 minutes and when the key changes. A virtual model or router that AI Gateway can't confirm serves chat
+models stays out of the list.
+
 ## LiteLLM
 
 <Callout type="warning">

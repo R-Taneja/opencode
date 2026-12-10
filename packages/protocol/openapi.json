@@ -21300,6 +21300,9 @@
               "kong": {
                 "type": "boolean"
               },
+              "vercel_team_models": {
+                "type": "boolean"
+              },
               "browser_stream_tunnel": {
                 "type": "boolean"
               },

@@ -38,6 +38,8 @@ export const registry = {
   portkey:
     "Offer Portkey in /connect and load the models a Portkey API key can use from its Model Catalog, with limits, capabilities and prices from models.dev.",
   kong: "Offer Kong AI Gateway in /connect, send its key in the key-auth header, and add the models a Kong route serves, with limits and capabilities from models.dev when their IDs are known.",
+  vercel_team_models:
+    "Add the virtual models, routers and private models a Vercel AI Gateway key's team set up to the Vercel provider, with their limits, tool, image and reasoning support, and prices when the gateway lists them.",
   browser_stream_tunnel:
     "Stream remote desktop browser TCP traffic over one prewarmed, ticket-authenticated binary WebSocket per live browser attachment instead of per-chunk RPC.",
   identities:
